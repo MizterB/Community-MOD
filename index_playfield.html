@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VPinFE - Trinidad</title>
+  <title>VPinFE - Community-MOD</title>
   <!-- Core's stylesheet comes first so style.css can restyle what it provides:
        the layout classes, the loading indicator and the hold ring. -->
   <link rel="stylesheet" href="/core/common/vpinfe-style.css" />
@@ -20,6 +20,12 @@
       <div id="table-features-label" class="table-features-label">Features</div>
       <ul id="table-features" class="table-features"></ul>
     </div>
+
+    <!-- Recuadro de historia/contexto que aparece tras 5s en la misma mesa -->
+    <aside id="table-lore-box" class="table-lore-box" hidden>
+      <div id="table-lore-title" class="table-lore-title">Historia</div>
+      <p id="table-lore-text" class="table-lore-text"></p>
+    </aside>
 
     <!-- The playfield picture or video, or the collection backdrop. theme.js fills it. -->
     <div id="art" class="art"></div>
@@ -64,14 +70,6 @@
       <div class="manufacturer-logo" hidden>
         <img id="maker-logo-img" src="" alt="" />
       </div>
-
-      <div id="maker-year" class="maker-year" hidden>
-        <img class="maker-year-digit" src="" alt="" hidden />
-        <img class="maker-year-digit" src="" alt="" hidden />
-        <img class="maker-year-digit" src="" alt="" hidden />
-        <img class="maker-year-digit" src="" alt="" hidden />
-      </div>
-
     </section>
 
     <!-- Shown when the list is empty. -->

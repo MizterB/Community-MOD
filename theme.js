@@ -1,4 +1,4 @@
-// Trinidad - the playfield picture full screen, an arc of wheels across the top and a panel
+// Community-MOD - the playfield picture full screen, an arc of wheels across the top and a panel
 // about the selected table.
 //
 // This file does four things, in this order: read the options, draw the wheel, draw the
@@ -11,9 +11,12 @@ window.vpin = vpin;                  // core and its overlays look for this name
 window.receiveEvent = receiveEvent;  // core delivers every message through this one
 
 const NAV_LETTERS_MS = 1200;
+const LORE_DELAY_MS = 0000;
+
 let navLettersTimer = null;
 let navLettersActive = false;
 let lastCabinetLetter = null;
+let loreTimer = null;
 
 start();
 
@@ -176,6 +179,9 @@ const authorsEl = document.getElementById("authors");
 const factsEl = document.getElementById("facts");
 const featuresBlockEl = document.getElementById("table-features-block");
 const featuresEl = document.getElementById("table-features");
+const loreBoxEl = document.getElementById("table-lore-box");
+const loreTitleEl = document.getElementById("table-lore-title");
+const loreTextEl = document.getElementById("table-lore-text");
 const myRatingEl = document.getElementById("my-rating");
 const communityRatingEl = document.getElementById("community-rating");
 const runtimeEl = document.getElementById("runtime");
@@ -187,10 +193,6 @@ const cabinetImgEl = document.getElementById("table-cabinet-img");
 const navLetterEl = document.getElementById("nav-letter");
 const makerImgEl = document.getElementById("maker-logo-img");
 const makerBoxEl = makerImgEl ? makerImgEl.closest(".manufacturer-logo") : null;
-const makerYearEl = document.getElementById("maker-year");
-const makerYearDigitEls = makerYearEl
-  ? Array.from(makerYearEl.querySelectorAll(".maker-year-digit"))
-  : [];
 const panelEl = document.getElementById("panel");
 const artEl = document.getElementById("art");
 const emptyEl = document.getElementById("empty");
@@ -250,50 +252,6 @@ function drawCabinetLetters(entry) {
   updateNavLettersVisibility();
 }
 
-function hideMakerYear() {
-  if (!makerYearEl) return;
-  makerYearEl.hidden = true;
-  for (const img of makerYearDigitEls) {
-    img.removeAttribute("src");
-    img.hidden = true;
-  }
-}
-
-function drawMakerYear(year) {
-  if (!makerYearEl || makerYearDigitEls.length < 4) return;
-
-  const raw = String(year ?? "");
-  const match = raw.match(/\b(19|20)\d{2}\b/) || raw.match(/\d{4}/);
-  const digits = match ? match[0].split("") : [];
-
-  if (digits.length !== 4) {
-    hideMakerYear();
-    return;
-  }
-
-  let visibleCount = 0;
-
-  digits.forEach((digit, idx) => {
-    const img = makerYearDigitEls[idx];
-    const url = `img/letters/${encodeURIComponent(digit)}.png`;
-
-    img.onerror = () => {
-      img.removeAttribute("src");
-      img.hidden = true;
-      visibleCount = makerYearDigitEls.filter((el) => !el.hidden && el.getAttribute("src")).length;
-      if (visibleCount === 0) makerYearEl.hidden = true;
-    };
-
-    img.onload = () => {
-      img.hidden = false;
-      visibleCount = makerYearDigitEls.filter((el) => !el.hidden && el.getAttribute("src")).length;
-      if (visibleCount > 0) makerYearEl.hidden = false;
-    };
-
-    img.src = url;
-  });
-}
-
 function hideTableFeatures() {
   if (featuresEl) featuresEl.replaceChildren();
   if (featuresBlockEl) featuresBlockEl.hidden = true;
@@ -341,6 +299,69 @@ function drawTableFeatures(entry) {
   if (featuresBlockEl) featuresBlockEl.hidden = false;
 }
 
+// --- Recuadro inferior con nombre arriba y año + autor debajo (tras 1s) ------------
+
+function hideTableLore() {
+  if (loreTimer) {
+    clearTimeout(loreTimer);
+    loreTimer = null;
+  }
+  if (!loreBoxEl) return;
+  loreBoxEl.classList.remove("is-visible");
+  loreBoxEl.hidden = true;
+  if (loreTextEl) loreTextEl.textContent = "";
+}
+
+function getEntryKey(entry) {
+  if (!entry) return "";
+  return String(
+    (entry.table && entry.table.id) ||
+    (entry.game && entry.game.name) ||
+    ""
+  );
+}
+
+function buildYearAuthorLine(entry) {
+  const game = (entry && entry.game) || {};
+  const table = (entry && entry.table) || {};
+  const parts = [];
+
+  if (game.year) {
+    parts.push(String(game.year).trim());
+  }
+  if (Array.isArray(table.authors) && table.authors.length) {
+    parts.push(table.authors.join(", "));
+  }
+  return parts.join(" · ");
+}
+
+function scheduleTableLore(entry) {
+  hideTableLore();
+  if (!entry || !loreBoxEl || !loreTextEl) return;
+
+  const expectedKey = getEntryKey(entry);
+  if (!expectedKey) return;
+
+  loreTimer = setTimeout(() => {
+    const currentList = typeof vpin.activeList === "function" ? vpin.activeList() : null;
+    const currentEntry = currentList && currentList.current;
+    if (!currentEntry || getEntryKey(currentEntry) !== expectedKey) return;
+
+    const gameName =
+      (currentEntry.game && currentEntry.game.name) ||
+      vpin.t("frontend.theme.unknown_table", "Unknown Table");
+    const subLine = buildYearAuthorLine(currentEntry);
+
+    if (loreTitleEl) loreTitleEl.textContent = gameName;
+    loreTextEl.textContent = subLine;
+    loreTextEl.hidden = !subLine;
+
+    loreBoxEl.hidden = false;
+    loreBoxEl.offsetWidth;
+    loreBoxEl.classList.add("is-visible");
+  }, LORE_DELAY_MS);
+}
+
 function drawSelection(list) {
   const empty = list.length === 0;
   emptyEl.hidden = !empty;
@@ -349,8 +370,8 @@ function drawSelection(list) {
   if (empty) {
     stage.dataset.view = "tables";
     hideNavLetters();
-    hideMakerYear();
     hideTableFeatures();
+    hideTableLore();
     drawManufacturer("");
     drawInstructions(null, -1);
     drawCabinet(null, -1);
@@ -363,8 +384,8 @@ function drawSelection(list) {
   stage.dataset.view = picking ? "collections" : "tables";
   if (picking) {
     hideNavLetters();
-    hideMakerYear();
     hideTableFeatures();
+    hideTableLore();
     drawCollection(list.current);
   } else {
     drawTable(list.current, list.cursor);
@@ -425,10 +446,10 @@ function drawTable(entry, index) {
   drawFacts([game.manufacturer, game.year, game.type]);
   drawTableFeatures(entry);
   drawManufacturer(game.manufacturer);
-  drawMakerYear(game.year);
   drawInstructions(entry, index);
   drawCabinet(entry, index);
   drawCabinetLetters(entry);
+  scheduleTableLore(entry);
 
   if (myRatingEl) myRatingEl.textContent = stars(user.rating);
   if (communityRatingEl) communityRatingEl.textContent = stars(communityRating(entry));
@@ -446,8 +467,8 @@ function drawCollection(row) {
     : "";
   drawFacts([row.is_filter ? vpin.t("theme.filter", "Filter") : vpin.t("theme.collection", "Collection")]);
   hideTableFeatures();
+  hideTableLore();
   drawManufacturer("");
-  hideMakerYear();
   drawInstructions(null, -1);
   drawCabinet(null, -1);
   drawCabinetLetters(null);
