@@ -45,6 +45,7 @@ body {
 .art {
   position: absolute;
   inset: 0;
+  z-index: 1;
 }
 
 .art::after {
@@ -99,6 +100,7 @@ body {
   padding: 0;
   list-style: none;
   pointer-events: none;
+  z-index: 2;
 }
 
 .wheels li {
@@ -128,7 +130,7 @@ body {
     translate(calc(var(--x) * 1cqw), calc(-1 * var(--y) * 2.4cqmin))
     rotate(calc(var(--tilt) * 1deg))
     scale(var(--scale))
-    translateY(-4cqmin); /* Sube la rueda seleccionada sobre el arco */
+    translateY(-4cqmin);
   filter:
     drop-shadow(0 0 1.8cqmin rgba(255, 245, 196, 1))
     drop-shadow(0 -1.1cqmin 2cqmin rgba(0, 0, 0, 0.8));
@@ -178,10 +180,10 @@ body {
 /* --- Letra única encima de la bola de selección principal ----------------------- */
 .nav-letter {
   position: absolute;
-  bottom: 44cqmin;   /* Subido (antes 13.5cqmin) */
+  bottom: 44cqmin;
   left: 50%;
-  width: 10.5cqw;     /* Más ancha (antes 6.5cqw) */
-  height: 18.5cqmin; /* Más alta (antes 9.5cqmin) */
+  width: 10.5cqw;
+  height: 18.5cqmin;
   object-fit: contain;
   opacity: 0;
   transform: translateX(-50%) translateY(0.8cqmin) scale(0.9);
@@ -220,17 +222,6 @@ body {
 /* --- El Recuadro (Oculto) -------------------------------------------------------- */
 .counters {
   display: none !important;
-  position: absolute;
-  bottom: 4.5cqmin;
-  right: 2.5cqmin;
-  width: min(58cqw, 620px);
-  box-sizing: border-box;
-  padding: 2cqmin 2.5cqmin;
-  border: none;
-  border-radius: 2.8cqw;
-  background: url("img/runtime-startcount.png") center / 100% auto no-repeat;
-  box-shadow: none;
-  aspect-ratio: 1306 / 272;
 }
 
 .counter {
@@ -250,10 +241,10 @@ body {
 /* --- Instrucciones del juego abajo a la izquierda (medidas en cm) ----------------- */
 .table-instructions {
   position: absolute;
-  bottom: 1cm;      /* Altura desde el borde inferior */
-  left: 1.5cm;        /* Distancia desde el borde izquierdo */
-  width: 10.5cm;      /* Ancho máximo del contenedor */
-  height: 6cm;        /* Alto máximo del contenedor */
+  bottom: 1cm;
+  left: 1.5cm;
+  width: 10.5cm;
+  height: 6cm;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -297,10 +288,10 @@ body {
 /* --- Logo del fabricante con medidas en cm --- */
 .manufacturer-logo {
   position: absolute;
-  bottom: 1.4cm;      /* Baja el logo (antes 2.5cm) */
-  right: 3.5cm;       /* Distancia desde la derecha */
-  width: 12.5cm;      /* Más ancho (antes 10.5cm) */
-  height: 5cm;        /* Más alto (antes 4cm) */
+  bottom: 1.4cm;
+  right: 3.5cm;
+  width: 12.5cm;
+  height: 5cm;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -314,6 +305,34 @@ body {
   object-fit: contain;
   filter: drop-shadow(0 0.2cqmin 0.8cqmin rgba(0, 0, 0, 0.95));
   transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+/* --- Año de la máquina (4 dígitos en img/letters/0..9.png) debajo de los textos --- */
+.maker-year {
+  position: absolute;
+  bottom: 3.6cqmin;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34cqw;
+  height: 3.4cqmin;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4cqw;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.maker-year-digit {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0.2cqmin 0.8cqmin rgba(0, 0, 0, 0.95));
+}
+
+.maker-year,
+.maker-year-digit {
+  display: none !important;
 }
 
 .runtime {
@@ -347,10 +366,10 @@ body {
 }
 
 .panel h1 {
-  bottom: 11.5cqmin;  /* Antes 8.6cqmin -> sube el título */
-  width: 48cqw;     /* Ancho específico solo para el nombre de la mesa */
+  bottom: 8.5cqmin;
+  width: 48cqw;
   font-family: "Rocket Command Expanded", "Trebuchet MS", Arial, sans-serif;
-  font-size: 2.1cqw; /* Opcional: bajar de 2.3cqw a 2.1cqw si tienes títulos muy largos */
+  font-size: 2.1cqw;
   text-transform: uppercase;
   color: #f5f7fb;
   text-shadow:
@@ -362,10 +381,10 @@ body {
 }
 
 #authors {
-  bottom: 7.5cqmin;   /* Antes 5.8cqmin -> sube autores */
+  bottom: 5.5cqmin;
   font-family: "Rocket Command Gradient", "Trebuchet MS", Arial, sans-serif;
   color: #ffd21e;
-  font-size: 1.85cqw;
+  font-size: 2.1cqw;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-shadow: 0 0.2cqmin 0.8cqmin rgba(0, 0, 0, 0.95);
@@ -379,20 +398,7 @@ body {
 }
 
 .facts {
-  bottom: 4.2cqmin;   /* Antes 3cqmin -> sube fabricante / año / tipo */
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6cqmin 1.2cqw;
-  font-family: "Rocket Command Gradient", "Trebuchet MS", Arial, sans-serif;
-  color: rgba(225, 232, 244, 0.96);
-  font-size: 1.85cqw;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  text-shadow: 0 0.2cqmin 0.8cqmin rgba(0, 0, 0, 0.95);
-  width: 56cqw;
+  display: none !important;
 }
 
 .facts i {
@@ -400,6 +406,64 @@ body {
   height: 0.75cqmin;
   border-radius: 50%;
   background: rgba(190, 204, 229, 0.9);
+}
+
+/* --- Bloque Features más arriba y todo el conjunto más grande --- */
+.table-features-block {
+  position: absolute;
+  top: 10cqmin;
+  left: 4cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1cqmin;
+  max-width: 92cqw;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.table-features-label {
+  display: block;
+  width: 100%;
+  font-family: "Rocket Command Gradient", "Trebuchet MS", Arial, sans-serif;
+  color: #ffd21e;
+  font-size: 3.6cqw;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-shadow: 0 0.2cqmin 0.8cqmin rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+  padding-bottom: 0.35cqmin;
+  margin-bottom: 0.25cqmin;
+  border-bottom: 0.16cqmin solid rgba(255, 210, 30, 0.85);
+  box-sizing: border-box;
+}
+
+.table-features {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1.1cqw;
+}
+
+.table-feature-badge {
+  padding: 0.55cqmin 1.3cqw;
+  border: 0.18cqmin solid rgba(255, 210, 30, 0.82);
+  border-radius: 0.8cqmin;
+  background: rgba(6, 11, 20, 0.84);
+  font-family: "Rocket Command Gradient", "Trebuchet MS", Arial, sans-serif;
+  font-size: 2.4cqw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f5f7fb;
+  text-shadow: 0 0.15cqmin 0.6cqmin rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
 }
 
 /* --- Ocultar completamente las valoraciones (estrellas) --- */

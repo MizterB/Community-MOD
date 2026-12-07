@@ -174,6 +174,8 @@ function image(url) {
 const titleEl = document.getElementById("title");
 const authorsEl = document.getElementById("authors");
 const factsEl = document.getElementById("facts");
+const featuresBlockEl = document.getElementById("table-features-block");
+const featuresEl = document.getElementById("table-features");
 const myRatingEl = document.getElementById("my-rating");
 const communityRatingEl = document.getElementById("community-rating");
 const runtimeEl = document.getElementById("runtime");
@@ -185,6 +187,10 @@ const cabinetImgEl = document.getElementById("table-cabinet-img");
 const navLetterEl = document.getElementById("nav-letter");
 const makerImgEl = document.getElementById("maker-logo-img");
 const makerBoxEl = makerImgEl ? makerImgEl.closest(".manufacturer-logo") : null;
+const makerYearEl = document.getElementById("maker-year");
+const makerYearDigitEls = makerYearEl
+  ? Array.from(makerYearEl.querySelectorAll(".maker-year-digit"))
+  : [];
 const panelEl = document.getElementById("panel");
 const artEl = document.getElementById("art");
 const emptyEl = document.getElementById("empty");
@@ -244,6 +250,97 @@ function drawCabinetLetters(entry) {
   updateNavLettersVisibility();
 }
 
+function hideMakerYear() {
+  if (!makerYearEl) return;
+  makerYearEl.hidden = true;
+  for (const img of makerYearDigitEls) {
+    img.removeAttribute("src");
+    img.hidden = true;
+  }
+}
+
+function drawMakerYear(year) {
+  if (!makerYearEl || makerYearDigitEls.length < 4) return;
+
+  const raw = String(year ?? "");
+  const match = raw.match(/\b(19|20)\d{2}\b/) || raw.match(/\d{4}/);
+  const digits = match ? match[0].split("") : [];
+
+  if (digits.length !== 4) {
+    hideMakerYear();
+    return;
+  }
+
+  let visibleCount = 0;
+
+  digits.forEach((digit, idx) => {
+    const img = makerYearDigitEls[idx];
+    const url = `img/letters/${encodeURIComponent(digit)}.png`;
+
+    img.onerror = () => {
+      img.removeAttribute("src");
+      img.hidden = true;
+      visibleCount = makerYearDigitEls.filter((el) => !el.hidden && el.getAttribute("src")).length;
+      if (visibleCount === 0) makerYearEl.hidden = true;
+    };
+
+    img.onload = () => {
+      img.hidden = false;
+      visibleCount = makerYearDigitEls.filter((el) => !el.hidden && el.getAttribute("src")).length;
+      if (visibleCount > 0) makerYearEl.hidden = false;
+    };
+
+    img.src = url;
+  });
+}
+
+function hideTableFeatures() {
+  if (featuresEl) featuresEl.replaceChildren();
+  if (featuresBlockEl) featuresBlockEl.hidden = true;
+  else if (featuresEl) featuresEl.hidden = true;
+}
+
+function drawTableFeatures(entry) {
+  if (!featuresEl) return;
+
+  const detects = entry && entry.table && entry.table.detects;
+  featuresEl.replaceChildren();
+
+  if (!detects || typeof detects !== "object") {
+    hideTableFeatures();
+    return;
+  }
+
+  const featureDefs = [
+    ["nFozzy", detects.nfozzy],
+    ["Fleep", detects.fleep],
+    ["SSF", detects.ssf],
+    ["FastFlips", detects.fastflips],
+    ["LUT", detects.lut],
+    ["Scorbit", detects.scorbit],
+    ["FlexDMD", detects.flex],
+  ];
+
+  const activeLabels = featureDefs
+    .filter(([, enabled]) => Boolean(enabled))
+    .map(([label]) => label);
+
+  if (activeLabels.length === 0) {
+    hideTableFeatures();
+    return;
+  }
+
+  for (const label of activeLabels) {
+    const li = document.createElement("li");
+    li.className = "table-feature-badge";
+    li.textContent = label;
+    featuresEl.appendChild(li);
+  }
+
+  featuresEl.hidden = false;
+  if (featuresBlockEl) featuresBlockEl.hidden = false;
+}
+
 function drawSelection(list) {
   const empty = list.length === 0;
   emptyEl.hidden = !empty;
@@ -252,6 +349,8 @@ function drawSelection(list) {
   if (empty) {
     stage.dataset.view = "tables";
     hideNavLetters();
+    hideMakerYear();
+    hideTableFeatures();
     drawManufacturer("");
     drawInstructions(null, -1);
     drawCabinet(null, -1);
@@ -264,6 +363,8 @@ function drawSelection(list) {
   stage.dataset.view = picking ? "collections" : "tables";
   if (picking) {
     hideNavLetters();
+    hideMakerYear();
+    hideTableFeatures();
     drawCollection(list.current);
   } else {
     drawTable(list.current, list.cursor);
@@ -280,34 +381,26 @@ document.addEventListener("DOMContentLoaded", () => {
   const sound = document.getElementById("wheel-sound");
   if (!sound) return;
 
-  // Opcional: Ajusta el volumen de 0.0 a 1.0 si el sonido es muy alto
   sound.volume = 0.6;
 
   let isReady = false;
 
-  // Creamos un observador para detectar cuando una rueda recibe la clase 'selected'
   const observer = new MutationObserver((mutations) => {
     for (const mutation of mutations) {
       if (mutation.type === "attributes" && mutation.attributeName === "class") {
         const target = mutation.target;
-        // Si el elemento pasa a estar seleccionado
         if (target.classList.contains("selected")) {
-          // Evitamos que suene justo al cargar el theme por primera vez
           if (isReady) {
-            sound.currentTime = 0; // Reinicia el audio para permitir clics rápidos consecutivos
-            sound.play().catch(() => {
-              // Previene errores si el navegador bloquea la reproducción automática
-            });
+            sound.currentTime = 0;
+            sound.play().catch(() => {});
           }
         }
       }
     }
   });
 
-  // Seleccionamos el contenedor de las ruedas
   const wheelsContainer = document.querySelector(".wheels");
   if (wheelsContainer) {
-    // Configuramos el observador para vigilar cambios en los elementos de la lista
     observer.observe(wheelsContainer, {
       childList: true,
       subtree: true,
@@ -315,7 +408,6 @@ document.addEventListener("DOMContentLoaded", () => {
       attributeFilter: ["class"]
     });
 
-    // Activamos el sonido una décima de segundo después de cargar para evitar falsos positivos iniciales
     setTimeout(() => {
       isReady = true;
     }, 200);
@@ -331,7 +423,9 @@ function drawTable(entry, index) {
     ? table.authors.join(", ")
     : vpin.t("frontend.theme.unknown_author", "Unknown Author");
   drawFacts([game.manufacturer, game.year, game.type]);
+  drawTableFeatures(entry);
   drawManufacturer(game.manufacturer);
+  drawMakerYear(game.year);
   drawInstructions(entry, index);
   drawCabinet(entry, index);
   drawCabinetLetters(entry);
@@ -351,7 +445,9 @@ function drawCollection(row) {
     ? vpin.t("theme.tables", { one: "{count} Table", other: "{count} Tables" }, { count })
     : "";
   drawFacts([row.is_filter ? vpin.t("theme.filter", "Filter") : vpin.t("theme.collection", "Collection")]);
+  hideTableFeatures();
   drawManufacturer("");
+  hideMakerYear();
   drawInstructions(null, -1);
   drawCabinet(null, -1);
   drawCabinetLetters(null);
