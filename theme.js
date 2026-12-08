@@ -177,6 +177,8 @@ function image(url) {
 const titleEl = document.getElementById("title");
 const authorsEl = document.getElementById("authors");
 const factsEl = document.getElementById("facts");
+const ratingBlockEl = document.getElementById("table-rating-block");
+const ratingStarsEl = document.getElementById("table-rating-stars");
 const featuresBlockEl = document.getElementById("table-features-block");
 const featuresEl = document.getElementById("table-features");
 const descriptionBlockEl = document.getElementById("table-description-block");
@@ -253,6 +255,24 @@ function drawCabinetLetters(entry) {
 
   navLetterEl.src = url;
   updateNavLettersVisibility();
+}
+
+// --- Estrellas de rating encima de Features ----------------------------------
+function hideTableRating() {
+  if (ratingStarsEl) ratingStarsEl.textContent = "";
+  if (ratingBlockEl) ratingBlockEl.hidden = true;
+}
+
+function drawTableRating(entry) {
+  if (!ratingBlockEl || !ratingStarsEl) return;
+
+  const user = (entry && entry.game && entry.game.user) || {};
+  const personal = Number(user.rating) || 0;
+  const community = communityRating(entry);
+  const value = personal > 0 ? personal : community;
+
+  ratingStarsEl.textContent = stars(value);
+  ratingBlockEl.hidden = false;
 }
 
 function hideTableFeatures() {
@@ -484,6 +504,7 @@ function drawSelection(list) {
   if (empty) {
     stage.dataset.view = "tables";
     hideNavLetters();
+    hideTableRating();
     hideTableFeatures();
     hideTableDescription();
     hideTableLore();
@@ -499,6 +520,7 @@ function drawSelection(list) {
   stage.dataset.view = picking ? "collections" : "tables";
   if (picking) {
     hideNavLetters();
+    hideTableRating();
     hideTableFeatures();
     hideTableDescription();
     hideTableLore();
@@ -560,6 +582,7 @@ function drawTable(entry, index) {
     ? table.authors.join(", ")
     : vpin.t("frontend.theme.unknown_author", "Unknown Author");
   drawFacts([game.manufacturer, game.year, game.type]);
+  drawTableRating(entry);
   drawTableFeatures(entry);
   drawTableDescription(entry);
   drawManufacturer(game.manufacturer);
@@ -583,6 +606,7 @@ function drawCollection(row) {
     ? vpin.t("theme.tables", { one: "{count} Table", other: "{count} Tables" }, { count })
     : "";
   drawFacts([row.is_filter ? vpin.t("theme.filter", "Filter") : vpin.t("theme.collection", "Collection")]);
+  hideTableRating();
   hideTableFeatures();
   hideTableDescription();
   hideTableLore();
@@ -741,7 +765,10 @@ function drawFacts(parts) {
 }
 
 function stars(rating) {
-  const whole = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+  const num = Number(rating) || 0;
+  // Si viene en escala 0-10 (como game.user.rating = 8 para 4 estrellas), lo pasamos a 0-5
+  const scaled = num > 5 ? num / 2 : num;
+  const whole = Math.max(0, Math.min(5, Math.round(scaled)));
   return "★".repeat(whole) + "☆".repeat(5 - whole);
 }
 

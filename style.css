@@ -491,7 +491,7 @@ span.table-lore-rom {
   border-radius: 0.8cqmin;
   background: rgba(6, 11, 20, 0.84);
   font-family: "Rocket Command Gradient", "Trebuchet MS", Arial, sans-serif;
-  font-size: 1.65cqw;
+  font-size: 2.1cqw;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -530,8 +530,26 @@ span.table-lore-rom {
   border-top-color: rgba(118, 224, 255, 0.95);
 }
 
-[class*="rating"],
-[id*="rating"],
-.stars {
+.table-rating-block {
+  position: absolute;
+  top: 4.5cqmin;
+  left: 4cqw;
+  z-index: 7;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  pointer-events: none;
+}
+
+.table-rating-block[hidden] {
   display: none !important;
+}
+
+.table-rating-stars {
+  font-family: "Segoe UI Symbol", "Arial Unicode MS", sans-serif;
+  font-size: 2.3cqw;
+  letter-spacing: 0.14em;
+  color: #ffd21e;
+  text-shadow: 0 0.2cqmin 0.75cqmin rgba(0, 0, 0, 0.95);
+  line-height: 1;
 }
