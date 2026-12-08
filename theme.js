@@ -179,9 +179,12 @@ const authorsEl = document.getElementById("authors");
 const factsEl = document.getElementById("facts");
 const featuresBlockEl = document.getElementById("table-features-block");
 const featuresEl = document.getElementById("table-features");
+const descriptionBlockEl = document.getElementById("table-description-block");
+const descriptionTextEl = document.getElementById("table-description-text");
 const loreBoxEl = document.getElementById("table-lore-box");
 const loreTitleEl = document.getElementById("table-lore-title");
 const loreTextEl = document.getElementById("table-lore-text");
+const loreMetaEl = document.getElementById("table-lore-meta");
 const myRatingEl = document.getElementById("my-rating");
 const communityRatingEl = document.getElementById("community-rating");
 const runtimeEl = document.getElementById("runtime");
@@ -299,7 +302,82 @@ function drawTableFeatures(entry) {
   if (featuresBlockEl) featuresBlockEl.hidden = false;
 }
 
-// --- Recuadro inferior con nombre arriba y año + autor debajo (tras 1s) ------------
+// --- Apartado propio de Description debajo de Features -----------------------
+function getHighScoresSummary(entry, maxLines = 5) {
+  const hs =
+    entry &&
+    entry.game &&
+    entry.game.user &&
+    entry.game.user.high_scores;
+
+  if (!hs || !Array.isArray(hs.sections) || hs.sections.length === 0) {
+    return "";
+  }
+
+  const lines = [];
+
+  for (const section of hs.sections) {
+    if (!section || !Array.isArray(section.entries)) continue;
+
+    const sectionName = String(section.name || "").trim().toUpperCase();
+    const isGrandChampion = sectionName.includes("GRAND CHAMPION");
+    const isHighScores = sectionName.includes("HIGH SCORES");
+
+    for (const row of section.entries) {
+      if (!row) continue;
+
+      const initials = String(row.initials || "").trim();
+      const scoreText =
+        String(row.text || "").trim() ||
+        (typeof row.score === "number" ? row.score.toLocaleString() : "");
+
+      if (!scoreText) continue;
+
+      let labelPrefix = "";
+      if (isGrandChampion) {
+        labelPrefix = "GC";
+      } else if (row.rank) {
+        labelPrefix = `#${row.rank}`;
+      } else if (!isHighScores && section.name) {
+        labelPrefix = String(section.name).trim();
+      }
+
+      const parts = [labelPrefix, initials, scoreText].filter(Boolean);
+      lines.push(parts.join(" · "));
+
+      if (lines.length >= maxLines) {
+        return lines.join("\n");
+      }
+    }
+  }
+
+  return lines.join("\n");
+}
+
+function getTableDescription(entry) {
+  if (!entry || typeof entry !== "object") return "";
+  return getHighScoresSummary(entry, 5);
+}
+
+function hideTableDescription() {
+  if (descriptionTextEl) descriptionTextEl.textContent = "";
+  if (descriptionBlockEl) descriptionBlockEl.hidden = true;
+}
+
+function drawTableDescription(entry) {
+  if (!descriptionBlockEl || !descriptionTextEl) return;
+
+  const description = getTableDescription(entry);
+  if (!description) {
+    hideTableDescription();
+    return;
+  }
+
+  descriptionTextEl.textContent = description;
+  descriptionBlockEl.hidden = false;
+}
+
+// --- Recuadro inferior con nombre arriba, año + autor y ROM debajo ---------------
 
 function hideTableLore() {
   if (loreTimer) {
@@ -309,7 +387,14 @@ function hideTableLore() {
   if (!loreBoxEl) return;
   loreBoxEl.classList.remove("is-visible");
   loreBoxEl.hidden = true;
-  if (loreTextEl) loreTextEl.textContent = "";
+  if (loreTextEl) {
+    loreTextEl.textContent = "";
+    loreTextEl.hidden = true;
+  }
+  if (loreMetaEl) {
+    loreMetaEl.replaceChildren();
+    loreMetaEl.hidden = true;
+  }
 }
 
 function getEntryKey(entry) {
@@ -335,6 +420,30 @@ function buildYearAuthorLine(entry) {
   return parts.join(" · ");
 }
 
+function renderTechMetaLine(container, entry) {
+  if (!container) return false;
+  container.replaceChildren();
+
+  if (!entry || typeof entry !== "object") return false;
+  const table = entry.table || {};
+  const game = entry.game || {};
+  const hs = game.user && game.user.high_scores;
+
+  const romValue =
+    (table.rom && String(table.rom).trim()) ||
+    (hs && hs.rom && String(hs.rom).trim()) ||
+    "";
+
+  if (!romValue) return false;
+
+  const span = document.createElement("span");
+  span.className = "table-lore-rom";
+  span.textContent = `ROM - ${romValue}`;
+  container.appendChild(span);
+
+  return true;
+}
+
 function scheduleTableLore(entry) {
   hideTableLore();
   if (!entry || !loreBoxEl || !loreTextEl) return;
@@ -351,10 +460,15 @@ function scheduleTableLore(entry) {
       (currentEntry.game && currentEntry.game.name) ||
       vpin.t("frontend.theme.unknown_table", "Unknown Table");
     const subLine = buildYearAuthorLine(currentEntry);
+    const hasMeta = renderTechMetaLine(loreMetaEl, currentEntry);
 
     if (loreTitleEl) loreTitleEl.textContent = gameName;
     loreTextEl.textContent = subLine;
     loreTextEl.hidden = !subLine;
+
+    if (loreMetaEl) {
+      loreMetaEl.hidden = !hasMeta;
+    }
 
     loreBoxEl.hidden = false;
     loreBoxEl.offsetWidth;
@@ -371,6 +485,7 @@ function drawSelection(list) {
     stage.dataset.view = "tables";
     hideNavLetters();
     hideTableFeatures();
+    hideTableDescription();
     hideTableLore();
     drawManufacturer("");
     drawInstructions(null, -1);
@@ -385,6 +500,7 @@ function drawSelection(list) {
   if (picking) {
     hideNavLetters();
     hideTableFeatures();
+    hideTableDescription();
     hideTableLore();
     drawCollection(list.current);
   } else {
@@ -445,6 +561,7 @@ function drawTable(entry, index) {
     : vpin.t("frontend.theme.unknown_author", "Unknown Author");
   drawFacts([game.manufacturer, game.year, game.type]);
   drawTableFeatures(entry);
+  drawTableDescription(entry);
   drawManufacturer(game.manufacturer);
   drawInstructions(entry, index);
   drawCabinet(entry, index);
@@ -467,6 +584,7 @@ function drawCollection(row) {
     : "";
   drawFacts([row.is_filter ? vpin.t("theme.filter", "Filter") : vpin.t("theme.collection", "Collection")]);
   hideTableFeatures();
+  hideTableDescription();
   hideTableLore();
   drawManufacturer("");
   drawInstructions(null, -1);
@@ -757,3 +875,37 @@ function draw() {
     cards.clear();
   }
 }
+
+//COPIAR PORTAPAPELES
+function copyEntryJsonToClipboard(entry) {
+  if (!entry) return;
+  const text = JSON.stringify(entry, null, 2);
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+  } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+window.addEventListener("keydown", (ev) => {
+  if (ev.key === "F8") {
+    const list = typeof vpin.activeList === "function" ? vpin.activeList() : null;
+    if (list && list.current) {
+      copyEntryJsonToClipboard(list.current);
+    }
+  }
+});

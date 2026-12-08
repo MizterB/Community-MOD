@@ -434,6 +434,78 @@ body {
   text-shadow: 0 0.2cqmin 0.8cqmin rgba(0, 0, 0, 0.95);
 }
 
+.table-lore-meta {
+  margin-top: 0.35cqmin;
+  font-family: "Rocket Command Gradient", "Trebuchet MS", Arial, sans-serif;
+  font-size: 1cqw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  text-shadow: 0 0.15cqmin 0.6cqmin rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+}
+
+.table-lore-meta .table-lore-rom,
+span.table-lore-rom {
+  color: #336699 !important;
+  -webkit-text-fill-color: #336699 !important;
+}
+
+/* --- Apartado propio de Description debajo de Features ----------------------- */
+.table-description-label {
+  display: block;
+  width: 100%;
+  font-family: "Rocket Command Expanded", "Trebuchet MS", Arial, sans-serif;
+  color: #ffd21e;
+  font-size: 2.6cqw;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  text-shadow: 0 0.2cqmin 0.8cqmin rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+  padding-bottom: 0.25cqmin;
+  margin-bottom: 0.15cqmin;
+  border-bottom: 0.14cqmin solid rgba(255, 210, 30, 0.85);
+  box-sizing: border-box;
+}
+
+.table-description-block {
+  position: absolute;
+  top: 23cqmin;
+  left: 4cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7cqmin;
+  max-width: 44cqw;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.table-description-text {
+  width: 100%;
+  margin: 0;
+  padding: 0.55cqmin 1.1cqw;
+  border: 0.18cqmin solid rgba(255, 210, 30, 0.82);
+  border-radius: 0.8cqmin;
+  background: rgba(6, 11, 20, 0.84);
+  font-family: "Rocket Command Gradient", "Trebuchet MS", Arial, sans-serif;
+  font-size: 1.65cqw;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f5f7fb;
+  line-height: 1.35;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-shadow: 0 0.15cqmin 0.6cqmin rgba(0, 0, 0, 0.95);
+  box-sizing: border-box;
+}
+
 /* --- Ocultar completamente las valoraciones (estrellas) --- */
 .stats {
   display: none !important;
@@ -456,4 +528,10 @@ body {
 
 .vpinfe-launch-spinner {
   border-top-color: rgba(118, 224, 255, 0.95);
+}
+
+[class*="rating"],
+[id*="rating"],
+.stars {
+  display: none !important;
 }
