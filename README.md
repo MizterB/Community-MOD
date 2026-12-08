@@ -4,6 +4,10 @@ A custom VPinFE playfield theme designed for cabinets, featuring full-screen pla
 
 ![Community-MOD on a cabinet](preview.png)
 
+## Demo Video
+
+Watch the theme in action on YouTube: [VpinFE - Community MOD Theme](https://www.youtube.com/watch?v=zSen7SEU4EQ)
+
 ## Features & Layout
 
 * **Wheel & Audio Feedback:** Displays up to seven wheel images along a bottom arc with smooth transition animations, scaled selection highlight, and a click sound effect (`audio/click.wav`) on selection changes.
