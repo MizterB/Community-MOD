@@ -21,6 +21,7 @@ let loreTimer = null;
 start();
 
 async function start() {
+  vpin.scrubAware = true;            // hear every step of a long hold and draw the wheel and letter
   vpin.init();
   await vpin.ready;                  // the tables, the options and the layout are in
 
@@ -889,6 +890,18 @@ function drawArt(entry, index) {
 
 async function receiveEvent(message) {
   await vpin.handleEvent(message);
+
+  if (message.type === "TableIndexUpdate" && message.scrubbing) {
+    const list = vpin.activeList();
+    if (list.length > 0) {
+      drawWheels(list);
+      if (list.kind !== "collection") {
+        drawCabinetLetters(list.current);
+        triggerNavLetters();           // keep the letter up for as long as the hold travels
+      }
+    }
+    return;
+  }
 
   if (message.type === "TableIndexUpdate" || message.type === "TableDataChange") draw();
 }
