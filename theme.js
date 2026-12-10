@@ -192,8 +192,6 @@ const myRatingEl = document.getElementById("my-rating");
 const communityRatingEl = document.getElementById("community-rating");
 const runtimeEl = document.getElementById("runtime");
 const startsEl = document.getElementById("starts");
-const instructionsBoxEl = document.getElementById("table-instructions");
-const instructionsImgEl = document.getElementById("table-instructions-img");
 const cabinetBoxEl = document.getElementById("table-cabinet");
 const cabinetImgEl = document.getElementById("table-cabinet-img");
 const navLetterEl = document.getElementById("nav-letter");
@@ -510,7 +508,6 @@ function drawSelection(list) {
     hideTableDescription();
     hideTableLore();
     drawManufacturer("");
-    drawInstructions(null, -1);
     drawCabinet(null, -1);
     drawCabinetLetters(null);
     artFader.clear();
@@ -587,7 +584,6 @@ function drawTable(entry, index) {
   drawTableFeatures(entry);
   drawTableDescription(entry);
   drawManufacturer(game.manufacturer);
-  drawInstructions(entry, index);
   drawCabinet(entry, index);
   drawCabinetLetters(entry);
   scheduleTableLore(entry);
@@ -612,7 +608,6 @@ function drawCollection(row) {
   hideTableDescription();
   hideTableLore();
   drawManufacturer("");
-  drawInstructions(null, -1);
   drawCabinet(null, -1);
   drawCabinetLetters(null);
 
@@ -621,48 +616,6 @@ function drawCollection(row) {
     node.className = "backdrop";
     return node;
   }, "load");
-}
-
-function drawInstructions(entry, index) {
-  if (!instructionsBoxEl || !instructionsImgEl) return;
-
-  if (!entry || index < 0) {
-    instructionsBoxEl.hidden = true;
-    instructionsImgEl.removeAttribute("src");
-    return;
-  }
-
-  const mediaList = Array.isArray(entry.media) ? entry.media : [];
-  const candidateKinds = [
-    "instruction_card",
-    "instructions",
-    "gamehelp",
-    "rule_sheet",
-    "help"
-  ];
-
-  const foundKind = candidateKinds.find((kind) => mediaList.includes(kind));
-  if (foundKind) {
-    const mediaObj = typeof vpin.getMedia === "function" ? vpin.getMedia(index, foundKind) : null;
-    const url =
-      (mediaObj && mediaObj.url) ||
-      (typeof vpin.getImageURL === "function" ? vpin.getImageURL(index, foundKind) : "");
-
-    if (url) {
-      instructionsImgEl.onerror = () => {
-        instructionsBoxEl.hidden = true;
-        instructionsImgEl.removeAttribute("src");
-      };
-      instructionsImgEl.onload = () => {
-        instructionsBoxEl.hidden = false;
-      };
-      instructionsImgEl.src = url;
-      return;
-    }
-  }
-
-  instructionsBoxEl.hidden = true;
-  instructionsImgEl.removeAttribute("src");
 }
 
 function drawCabinet(entry, index) {

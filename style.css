@@ -1,4 +1,4 @@
-/* Community-MOD - Wheels lowered further, centered bottom lore box, and bottom-left instructions box. */
+/* Community-MOD - Wheels lowered further, centered bottom lore box, and bottom-left cabinet box. */
 
 @font-face {
   font-family: "Rocket Command Expanded";
@@ -238,11 +238,11 @@ body {
   line-height: 1;
 }
 
-/* --- Instrucciones del juego abajo a la izquierda (medidas en cm) ----------------- */
-.table-instructions {
+/* --- Máquina / cabinet abajo a la izquierda (medidas en cm) ---------------------- */
+.table-cabinet {
   position: absolute;
   bottom: 1cm;
-  left: 1.5cm;
+  left: 5.5cm;
   width: 10.5cm;
   height: 6cm;
   display: flex;
@@ -252,36 +252,12 @@ body {
   z-index: 5;
 }
 
-.table-instructions img {
+.table-cabinet img {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
   border-radius: 0.25cm;
   filter: drop-shadow(0 0.2cqmin 0.8cqmin rgba(0, 0, 0, 0.95));
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-/* --- Miniatura del cabinet encima del bloque inferior ----------------------------- */
-.table-cabinet {
-  position: absolute;
-  bottom: 16.5cqmin;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 14cqw;
-  height: 11cqmin;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  z-index: 5;
-}
-
-.table-cabinet img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  border-radius: 0.25cqmin;
-  filter: drop-shadow(0 0.25cqmin 0.9cqmin rgba(0, 0, 0, 0.95));
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
