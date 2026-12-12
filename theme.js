@@ -241,7 +241,7 @@ function drawCabinetLetters(entry) {
   }
   lastCabinetLetter = letter;
 
-  const url = `img/letters/${encodeURIComponent(letter)}.png`;
+  const url = `img/letters/${encodeURIComponent(letter.toUpperCase())}.png`;
 
   navLetterEl.onerror = () => {
     navLetterEl.removeAttribute("src");
